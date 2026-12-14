@@ -59,11 +59,7 @@ def main() -> None:
                     boxes.append({"center_x": ax, "center_y": ay, "text": o["text"]})
 
                 status = f"Visão: {len(templates)} templates | {len(ocr_items)} textos OCR"
-                overlay.show_detections(boxes, status, duration_ms=1200)
-                tpl_names = ", ".join(t["name"] for t in templates) or "nenhum"
-                print(f"[{status}] TPL: {tpl_names}")
-
-                time.sleep(0.8)
+                overlay.show_detections(boxes, status, duration_ms=0)
         except KeyboardInterrupt:
             print("\nEncerrando visão computacional...")
             stop_event.set()

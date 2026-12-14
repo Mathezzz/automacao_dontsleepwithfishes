@@ -24,5 +24,4 @@ Agente autônomo em Python que joga **Don't Sleep With The Fishes** em tempo rea
 - **Branches e Merge:** Desenvolva novas features em branches dedicadas (ex: `feat/nome-da-feature`) e integre na branch principal usando **merge sem fast-forward** (`git merge --no-ff <branch>`).
 
 ## TODO / Próximas Features
-- [ ] **Varredura planejada por múltiplos hovers:** Permitir que o agente planeje uma sequência de *hovers* por várias partes da tela, colete múltiplas leituras de tooltips/OCR e envie ao final um resumo consolidado do estado para o Gemini antes de decidir a ação.
-- [ ] **Popover/Overlay em tempo real:** Exibir um popover/overlay por cima da janela mostrando a ação atual do agente e o que foi detectado na imagem.
+Consulte e mantenha atualizado o arquivo [TODO.md](TODO.md) — ele é o local oficial para registrar pendências, ideias de evolução e decisões de desenvolvimento do projeto.
