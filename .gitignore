@@ -1,0 +1,10 @@
+.venv/
+.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+screenshots/
+logs/
+*.egg-info/
+dist/
+build/
