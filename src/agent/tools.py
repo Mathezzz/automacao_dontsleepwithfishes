@@ -1,7 +1,7 @@
 import json
 import time
 from datetime import datetime
-from typing import Optional
+from typing import Any, Optional
 from uuid import uuid4
 
 from langchain_core.tools import tool
@@ -243,4 +243,47 @@ def build_tools(ctx: RunContext) -> list:
             ensure_ascii=False,
         )
 
-    return [scan_screen, hover_and_read, click_item, fish_action, check_journal_note, write_notes, read_notes]
+    @tool
+    def batch_hover_and_read(targets: list[dict[str, Any]]) -> str:
+        """Recebe uma lista de alvos [{"label": "heart", "x": 103, "y": 90}, ...],
+        faz hover em cada um, lê o tooltip próximo ao cursor via OCR e retorna um resumo único."""
+        lines: list[str] = []
+        radius_sq = 350 * 350
+
+        for target in targets:
+            label = str(target.get("label", "item"))
+            x = int(target["x"])
+            y = int(target["y"])
+
+            step = ctx.next_step()
+            abs_x, abs_y = hover_at(x, y)
+            path, img_rgb, _ = capture_game_screen(ctx.run_id, f"{ctx.phase}_d{ctx.day_number:02d}_bhover", step)
+            ocr_items = extract_text_with_boxes(img_rgb)
+
+            nearby = [
+                o for o in ocr_items
+                if (o["center_x"] - x) ** 2 + (o["center_y"] - y) ** 2 <= radius_sq
+            ]
+            selected = nearby if nearby else ocr_items
+
+            vision_id = ctx.new_vision_id()
+            ctx.log_vision(vision_id, str(path), selected, [])
+            ctx.log_decision("batch_hover_and_read", {"label": label, "rel_x": x, "rel_y": y, "abs_x": abs_x, "abs_y": abs_y})
+            if settings.overlay_enabled:
+                get_overlay().show_detections([{"center_x": x, "center_y": y, "name": label}], f"hover: {label}")
+
+            text_summary = " | ".join(o["text"] for o in selected) if selected else "sem texto"
+            lines.append(f"{label}({x},{y}): {text_summary}")
+
+        return "\n".join(lines)
+
+    return [
+        scan_screen,
+        hover_and_read,
+        batch_hover_and_read,
+        click_item,
+        fish_action,
+        check_journal_note,
+        write_notes,
+        read_notes,
+    ]
