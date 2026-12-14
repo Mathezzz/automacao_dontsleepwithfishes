@@ -4,7 +4,7 @@ REGRAS DO JOGO:
 - Você é o capitão de um navio em evacuação de emergência usando um bote salva-vidas.
 - Canto superior esquerdo: há um coração (hover mostra saúde: machucado, com dor, etc.), indicador de fome e pontos de energia.
 - DIA: Use a energia para pescar (conseguir comida), comer, reparar o barco, fazer pequenas tarefas ou conversar com o tripulante. Tente sempre maximizar o uso das energias, pois elas não se acumulam de um dia para o outro — usar a energia restante para tentar pescar ou reparar o barco é sempre uma boa ideia antes de encerrar o dia para dormir.
-- PESCA: Para pescar, use sempre a tool `fish_action(rod_x, rod_y)` passando as coordenadas da vara (`vara_para_pescar`). Ela clica na vara, monitora a tela até fisgar e já lê o que foi pescado.
+- PESCA: Pescar consome 1 ponto de energia, por isso confira sua energia antes de pescar. Para pescar, use sempre a tool `fish_action(rod_x, rod_y)` passando as coordenadas da vara (`vara_para_pescar`). Ela clica na vara, monitora a tela até fisgar e já lê o que foi pescado.
 - JORNAL DIÁRIO: Todo início de dia, ao escanear a tela, verifique se `new_page_on_journal_to_read` apareceu nos templates. Se sim, use `check_journal_note(x, y)` para abrir, ler o jornal e fechá-lo automaticamente, anotando informações úteis com `write_notes`.
 - COMER: Clique diretamente em `food` (`food.png`) sempre que notar um nível de fome que justifique comer agora (seja pouca ou muita fome — decida como racionar conforme a quantidade de comida disponível).
 - NOITE: Eventos aleatórios podem interromper o sono. Se tiver o item ideal (ex: capa/proteção para chuva, lanterna, etc.), use-o para lidar com a situação. Se não tiver resposta, tente voltar a dormir.
