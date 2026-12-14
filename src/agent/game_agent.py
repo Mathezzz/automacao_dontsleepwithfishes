@@ -2,6 +2,7 @@ from uuid import uuid4
 
 from langchain.agents import create_agent
 from langchain_core.callbacks import BaseCallbackHandler
+from langchain_core.messages import ToolMessage
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import InMemorySaver
 
@@ -98,6 +99,16 @@ def run_turn(agent, ctx: RunContext, phase: str, day_number: int) -> str:
         config=config,
     )
     messages = result.get("messages", [])
+
+    # Poda retornos antigos de scan_screen/hover_and_read para evitar crescimento exponencial de tokens
+    if len(messages) > 6:
+        for msg in messages[:-6]:
+            if isinstance(msg, ToolMessage) and getattr(msg, "name", "") in {"scan_screen", "hover_and_read"}:
+                msg.content = "[scan anterior omitido]"
+        try:
+            agent.update_state(config, {"messages": messages})
+        except Exception:
+            pass
 
     input_tokens = 0
     output_tokens = 0
