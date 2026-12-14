@@ -57,7 +57,6 @@ class RunContext:
         }
         with log_file.open("a", encoding="utf-8") as f:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
-        print(f"[{self.phase.upper()} D{self.day_number:02d} | step {self.step}] {action}: {details}")
 
     def log_decision(self, action: str, details: dict) -> None:
         log_file = settings.logs_dir / f"{self.run_id}_decisions.jsonl"
@@ -90,7 +89,8 @@ def build_tools(ctx: RunContext) -> list:
         templates = detect_templates(img_rgb)
         vision_id = ctx.new_vision_id()
         ctx.log_vision(vision_id, str(path), ocr_items, templates)
-        get_overlay().show_detections(templates, f"scan_screen ({len(templates)} templates, {len(ocr_items)} OCR)")
+        if settings.overlay_enabled:
+            get_overlay().show_detections(templates, f"scan_screen ({len(templates)} templates, {len(ocr_items)} OCR)")
 
         # Fechamento automático do jornal se estiver aberto
         close_tpl = next((t for t in templates if t["name"] == "close_daily_journal_notes"), None)
@@ -103,20 +103,21 @@ def build_tools(ctx: RunContext) -> list:
             ctx.log_decision("auto_close_journal", {"rel_x": cx, "rel_y": cy, "abs_x": c_abs_x, "abs_y": c_abs_y})
             journal_auto_closed = True
 
-        result: dict = {
-            "vision_id": vision_id,
-            "screenshot_path": str(path),
-            "window": {"width": region.width, "height": region.height, "title": region.title},
-            "templates_found": templates,
-            "ocr_texts": ocr_items,
-            "journal_auto_closed": journal_auto_closed,
-        }
+        tpl_str = ", ".join(f"{t['name']}({t['center_x']},{t['center_y']})" for t in templates) or "nenhum"
+        ocr_str = ", ".join(f"{o['text']}({o['center_x']},{o['center_y']})" for o in ocr_items) or "nenhum"
+        parts = [
+            f"vision_id={vision_id} | win={region.width}x{region.height}",
+            f"TPL: {tpl_str}",
+            f"OCR: {ocr_str}",
+        ]
+        if journal_auto_closed:
+            parts.append("journal_auto_closed=True")
         if use_vlm:
             question = vlm_question or "Descreva o estado atual da tela, botões disponíveis, itens visíveis e qualquer texto de evento."
-            result["vlm_analysis"] = analyze_screenshot_with_vlm(path, question)
+            parts.append(f"VLM: {analyze_screenshot_with_vlm(path, question)}")
 
         ctx.log_decision("scan_screen", {"use_vlm": use_vlm, "screenshot": str(path)})
-        return json.dumps(result, ensure_ascii=False)
+        return "\n".join(parts)
 
     @tool
     def hover_and_read(x: int, y: int) -> str:
@@ -128,15 +129,8 @@ def build_tools(ctx: RunContext) -> list:
         vision_id = ctx.new_vision_id()
         ctx.log_vision(vision_id, str(path), ocr_items, [])
         ctx.log_decision("hover_and_read", {"rel_x": x, "rel_y": y, "abs_x": abs_x, "abs_y": abs_y})
-        return json.dumps(
-            {
-                "vision_id": vision_id,
-                "hovered_at": {"rel_x": x, "rel_y": y},
-                "screenshot_path": str(path),
-                "ocr_texts": ocr_items,
-            },
-            ensure_ascii=False,
-        )
+        ocr_str = ", ".join(f"{o['text']}({o['center_x']},{o['center_y']})" for o in ocr_items) or "nenhum"
+        return f"vision_id={vision_id} | hover=({x},{y}) | OCR: {ocr_str}"
 
     @tool
     def click_item(x: int, y: int, reason: str) -> str:

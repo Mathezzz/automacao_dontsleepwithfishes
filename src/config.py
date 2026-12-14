@@ -22,6 +22,7 @@ class Settings(BaseSettings):
 
     # Jogo e Hotkeys
     game_window_title: str = "Don't Sleep With The Fishes"
+    overlay_enabled: bool = True
     hotkey_day: str = "f8"
     hotkey_night: str = "f9"
     hotkey_stop: str = "f10"
